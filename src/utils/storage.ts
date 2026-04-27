@@ -29,6 +29,19 @@ export const updateProblem = (
   return updatedProblems;
 };
 
+export const addProblem = (problem: Omit<Problem, 'progress' | 'note' | 'lastUpdated'>): Problem[] => {
+  const problems = getProblems();
+  const newProblem: Problem = {
+    ...problem,
+    progress: 'Not Started',
+    note: '',
+    lastUpdated: new Date().toISOString(),
+  };
+  const updatedProblems = [...problems, newProblem].sort((a, b) => a.id - b.id);
+  saveProblems(updatedProblems);
+  return updatedProblems;
+};
+
 export const resetProblems = (): Problem[] => {
   saveProblems(initialProblems);
   return initialProblems;
