@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import ProblemList from './components/ProblemList';
 import NoteEditor from './components/NoteEditor';
 import StatsPanel from './components/StatsPanel';
-import { Problem, ProgressStatus } from './types';
-import { getProblems, updateProblem } from './utils/storage';
+import AddProblemModal from './components/AddProblemModal';
+import { Problem, ProgressStatus, Difficulty } from './types';
+import { getProblems, updateProblem, addProblem } from './utils/storage';
 
 type ViewMode = 'list' | 'stats';
 
@@ -11,6 +12,7 @@ function App() {
   const [problems, setProblems] = useState<Problem[]>([]);
   const [selectedProblem, setSelectedProblem] = useState<Problem | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   useEffect(() => {
     const loadedProblems = getProblems();
@@ -38,6 +40,17 @@ function App() {
     if (updatedProblem) {
       setSelectedProblem(updatedProblem);
     }
+  };
+
+  const handleAddProblem = (problem: {
+    id: number;
+    title: string;
+    titleSlug: string;
+    difficulty: Difficulty;
+    tags: string[];
+  }) => {
+    const updatedProblems = addProblem(problem);
+    setProblems(updatedProblems);
   };
 
   return (
@@ -83,6 +96,25 @@ function App() {
               >
                 统计面板
               </button>
+              <button
+                onClick={() => setIsAddModalOpen(true)}
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center"
+              >
+                <svg
+                  className="w-5 h-5 mr-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+                添加题目
+              </button>
             </nav>
           </div>
         </div>
@@ -106,6 +138,14 @@ function App() {
         problem={selectedProblem}
         onSave={handleSaveNote}
         onClose={handleCloseEditor}
+      />
+
+      {/* 添加题目模态框 */}
+      <AddProblemModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onAdd={handleAddProblem}
+        existingIds={problems.map((p) => p.id)}
       />
     </div>
   );

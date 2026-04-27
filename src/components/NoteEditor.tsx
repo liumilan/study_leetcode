@@ -15,16 +15,22 @@ const NoteEditor: React.FC<NoteEditorProps> = ({
 }) => {
   const [note, setNote] = useState('');
   const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
 
   useEffect(() => {
     if (problem) {
       setNote(problem.note);
+      setSaveSuccess(false);
     }
   }, [problem]);
 
   const handleSave = () => {
     if (problem) {
       onSave(problem.id, note);
+      setSaveSuccess(true);
+      setTimeout(() => {
+        setSaveSuccess(false);
+      }, 3000);
     }
   };
 
@@ -79,6 +85,24 @@ const NoteEditor: React.FC<NoteEditorProps> = ({
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {saveSuccess && (
+              <div className="flex items-center text-green-600 bg-green-50 px-3 py-1 rounded-lg">
+                <svg
+                  className="w-4 h-4 mr-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                保存成功
+              </div>
+            )}
             <button
               onClick={handleSave}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
